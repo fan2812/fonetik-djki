@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Halaman Tidak Ditemukan - 404{% endblock %}
+{% block page_eyebrow %}GALAT 404{% endblock %}
+{% block page_title %}Halaman Tidak Ditemukan{% endblock %}
+{% block page_subtitle %}Alamat halaman tidak tersedia atau telah dipindahkan.{% endblock %}
+
+{% block content %}
+<section class="panel-card text-center py-5">
+    <div style="max-width:480px; margin:20px auto;">
+        <div style="font-size:4.5rem; color:var(--navy-900); font-weight:800; line-height:1; letter-spacing:-2px; margin-bottom:12px;">
+            4<span style="color:var(--gold-500);">0</span>4
+        </div>
+        <h2 class="panel-title justify-content-center mb-2">Halaman Tidak Ditemukan</h2>
+        <p class="panel-description mb-4">
+            Halaman yang Anda tuju mungkin telah dipindahkan, dihapus, atau alamat URL yang dimasukkan salah.
+        </p>
+        <a href="{% url 'search_view' %}" class="btn-primary-action">
+            <i class="bi bi-house-door"></i> Kembali ke Beranda
+        </a>
+    </div>
+</section>
+{% endblock %}

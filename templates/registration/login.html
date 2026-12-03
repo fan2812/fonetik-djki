@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Login Administrator | DJKI{% endblock %}
+{% block page_eyebrow %}AKSES SISTEM{% endblock %}
+{% block page_title %}Login Administrator{% endblock %}
+{% block page_subtitle %}Masuk ke portal pengelolaan basis data merek DJKI.{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <section class="auth-intro">
+        <div class="auth-intro-mark"><i class="bi bi-shield-lock-fill"></i></div>
+        <h2>Portal Administrator Penelusuran Merek</h2>
+        <p>Kelola basis data merek dan logo, perbarui koleksi, serta pantau riwayat aktivitas melalui satu ruang kerja yang terintegrasi.</p>
+        <div class="auth-intro-note"><i class="bi bi-shield-check"></i><span>Akses terbatas untuk administrator yang berwenang.</span></div>
+    </section>
+
+    <section class="auth-card">
+        <h3>Selamat Datang</h3>
+        <p class="auth-subtitle">Masukkan kredensial akun administrator.</p>
+
+        {% if form.non_field_errors %}
+        <div class="auth-error"><i class="bi bi-exclamation-circle me-1"></i>{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% if form.errors and not form.non_field_errors %}
+        <div class="auth-error">Username atau password tidak sesuai. Silakan periksa kembali.</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}" id="login-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="auth-error">{{ error }}</div>{% endfor %}
+
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<div class="auth-error">{{ error }}</div>{% endfor %}
+
+            <button type="submit" class="btn-primary-action auth-submit"><i class="bi bi-box-arrow-in-right"></i> Login</button>
+        </form>
+
+        <div class="auth-links">
+            <a href="{% url 'search_view' %}"><i class="bi bi-arrow-left me-1"></i> Lanjutkan sebagai pengunjung</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

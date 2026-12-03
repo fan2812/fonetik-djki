@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Registrasi Admin | DJKI{% endblock %}
+{% block page_eyebrow %}AKSES SISTEM{% endblock %}
+{% block page_title %}Registrasi Administrator{% endblock %}
+{% block page_subtitle %}Pembuatan akun administrator baru.{% endblock %}
+{% block nav_search_active %}active{% endblock %}
+
+{% block content %}
+<div class="auth-register">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="auth-intro-mark mb-0" style="width:43px;height:43px;font-size:18px;"><i class="bi bi-person-plus-fill"></i></div>
+        <div><h3 class="mb-1" style="color:var(--navy-900);font-size:17px;font-weight:800;">Buat Akun Admin</h3><p class="mb-0 text-muted" style="font-size:10px;">Lengkapi informasi berikut untuk membuat akun.</p></div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="auth-help">{{ field.help_text|safe }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger mt-1" style="font-size:10px;">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary-action w-100"><i class="bi bi-person-check"></i> Buat Akun</button>
+    </form>
+    <div class="auth-links"><a href="{% url 'login' %}">Sudah punya akun? Login</a></div>
+</div>
+{% endblock %}

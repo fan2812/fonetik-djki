@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Penelusuran Merek | DJKI{% endblock %}
+{% block page_eyebrow %}PENCARIAN FONETIK{% endblock %}
+{% block page_title %}Penelusuran Merek{% endblock %}
+{% block page_subtitle %}Periksa kemiripan bunyi nama merek terhadap basis data merek DJKI.{% endblock %}
+{% block nav_search_active %}active{% endblock %}
+
+{% block content %}
+<section class="panel-card search-panel">
+    <div class="panel-card-header">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-search"></i> Cari Kemiripan Fonetik</h2>
+            <p class="panel-description">Masukkan nama merek yang ingin diperiksa terhadap basis data fonetik DJKI.</p>
+        </div>
+        <span class="pill-label"><i class="bi bi-shield-check"></i> Basis Data DJKI</span>
+    </div>
+    <form method="GET" action="{% url 'search_view' %}" class="search-form">
+        <div class="search-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" id="searchInput" class="search-input"
+                   placeholder="Ketik nama merek untuk cek kemiripan pelafalan..."
+                   value="{{ query }}" autocomplete="off" aria-label="Nama merek">
+            <button type="button" id="clearBtn" class="search-clear" aria-label="Hapus pencarian">
+                <i class="bi bi-x-circle-fill"></i>
+            </button>
+        </div>
+        <button class="btn-primary-action" type="submit"><i class="bi bi-search"></i> Cari Merek</button>
+    </form>
+</section>
+
+<div class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-icon"><i class="bi bi-database-check"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Total Merek Terdaftar</span>
+            <strong class="stat-value">{{ total_database|default:0 }}</strong>
+            <span class="stat-footnote">Data pada basis data penelusuran</span>
+        </div>
+    </article>
+    <article class="stat-card stat-danger">
+        <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Kemiripan Ditemukan</span>
+            <strong class="stat-value">{{ results|length }}</strong>
+            <span class="stat-footnote">Kandidat berdasarkan skor fonetik</span>
+        </div>
+    </article>
+</div>
+
+<section class="panel-card table-panel">
+    <div class="table-panel-header">
+        <div>
+            <h2 class="table-panel-title"><i class="bi bi-list-check me-1"></i> Hasil Penelusuran</h2>
+            <p class="table-panel-subtitle">
+                {% if query %}Menampilkan {{ results|length }} kandidat mirip untuk “{{ query }}”.{% else %}Hasil pencarian kemiripan fonetik akan ditampilkan di area ini.{% endif %}
+            </p>
+        </div>
+        {% if query %}<span class="pill-label"><i class="bi bi-check2-circle"></i> {{ results|length }} hasil</span>{% endif %}
+    </div>
+
+    {% if results %}
+    <div class="table-responsive">
+        <table class="app-table">
+            <thead>
+                <tr>
+                    <th style="width:64px;" class="text-center">#</th>
+                    <th style="width:32%;">MEREK INPUT</th>
+                    <th style="width:36%;">MEREK TERDAFTAR</th>
+                    <th class="text-center" style="width:26%;">SKOR KEMIRIPAN</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in results %}
+                <tr class="{% if item.similarity >= 90 %}row-high{% elif item.similarity >= 80 %}row-mid{% endif %}">
+                    <td class="text-center"><span class="table-rank">{{ forloop.counter }}</span></td>
+                    <td><span class="table-brand-name">{{ item.merek_input|upper }}</span></td>
+                    <td><span class="table-brand-name">{{ item.merek_db|upper }}</span></td>
+                    <td class="text-center">
+                        <div class="sim-progress-wrap">
+                            <div class="sim-progress-track d-none d-sm-block">
+                                <div class="sim-progress-fill {% if item.similarity >= 90 %}high{% elif item.similarity >= 80 %}mid{% else %}low{% endif %}"
+                                     style="width: {{ item.similarity }}%;"></div>
+                            </div>
+                            <span class="score-badge {% if item.similarity >= 90 %}score-high{% elif item.similarity >= 80 %}score-mid{% else %}score-low{% endif %}">
+                                {% if item.similarity >= 90 %}<i class="bi bi-exclamation-circle-fill"></i>{% endif %}
+                                {{ item.similarity }}%
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-soundwave"></i></div>
+        <strong>{% if query %}Tidak ada kemiripan ditemukan{% else %}Mulai Pencarian Fonetik{% endif %}</strong>
+        <p>{% if query %}Tidak ditemukan kandidat yang memenuhi ambang kemiripan untuk “{{ query }}”.{% else %}Ketik nama merek pada kolom pencarian di atas untuk memulai pemeriksaan pelafalan.{% endif %}</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+(function () {
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+    if (!searchInput || !clearBtn) return;
+    function updateClearButton() {
+        clearBtn.style.display = searchInput.value.length ? 'block' : 'none';
+    }
+    searchInput.addEventListener('input', updateClearButton);
+    clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        updateClearButton();
+        searchInput.focus();
+    });
+    updateClearButton();
+})();
+</script>
+{% endblock %}
